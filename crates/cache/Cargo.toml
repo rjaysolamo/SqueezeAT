@@ -1,0 +1,17 @@
+[package]
+name = "squeezeat-cache"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Provider-aware response cache abstraction for SqueezeAT."
+
+[lib]
+name = "squeezeat_cache"
+path = "src/lib.rs"
+
+[dependencies]
+squeezeat-core = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+sha2 = { workspace = true }
+tokio = { workspace = true }

@@ -1,0 +1,15 @@
+[package]
+name = "squeezeat-telemetry"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Local SQLite telemetry for SqueezeAT (no prompts, no secrets)."
+
+[lib]
+name = "squeezeat_telemetry"
+path = "src/lib.rs"
+
+[dependencies]
+squeezeat-core = { workspace = true }
+squeezeat-pricing = { workspace = true }
+rusqlite = { workspace = true }

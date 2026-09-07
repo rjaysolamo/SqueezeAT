@@ -1,0 +1,15 @@
+[package]
+name = "squeezeat-pricing"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Provider/model-aware pricing engine with integer-exact money."
+
+[lib]
+name = "squeezeat_pricing"
+path = "src/lib.rs"
+
+[dependencies]
+squeezeat-core = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }

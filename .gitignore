@@ -1,0 +1,17 @@
+/target
+**/*.rs.bk
+
+# SqueezeAT local data (telemetry DB, etc.)
+*.db
+*.db-journal
+*.sqlite
+*.sqlite3
+
+# Secrets / environment
+.env
+
+
+# OS / editor
+.DS_Store
+*.swp
+.idea/

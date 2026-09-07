@@ -1,0 +1,28 @@
+[package]
+name = "squeezeat"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "SqueezeAT CLI — a local-first AI API cost-optimization gateway."
+default-run = "squeezeat"
+
+[[bin]]
+name = "squeezeat"
+path = "src/main.rs"
+
+[dependencies]
+squeezeat-core = { workspace = true }
+squeezeat-gateway = { workspace = true }
+squeezeat-providers = { workspace = true }
+squeezeat-optimizer = { workspace = true }
+squeezeat-pricing = { workspace = true }
+squeezeat-telemetry = { workspace = true }
+squeezeat-cache = { workspace = true }
+
+tokio = { workspace = true }
+axum = { workspace = true }
+reqwest = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+tracing = { workspace = true }
+futures = { workspace = true }

@@ -1,0 +1,17 @@
+[package]
+name = "squeezeat-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Provider-neutral core types for SqueezeAT."
+
+[lib]
+name = "squeezeat_core"
+path = "src/lib.rs"
+
+[dependencies]
+serde = { workspace = true }
+serde_json = { workspace = true }
+async-trait = { workspace = true }
+futures-core = { workspace = true }
+bytes = { workspace = true }

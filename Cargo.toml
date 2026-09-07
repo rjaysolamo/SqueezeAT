@@ -1,0 +1,61 @@
+[workspace]
+resolver = "3"
+members = [
+    "crates/squeezeat",
+    "crates/gateway",
+    "crates/core",
+    "crates/providers",
+    "crates/optimizer",
+    "crates/cache",
+    "crates/pricing",
+    "crates/telemetry",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+authors = ["Rjay Solamo"]
+repository = "https://github.com/rjaysolamo/squeezeat"
+description = "SqueezeAT — a local-first AI API cost-optimization gateway. Make Every Token Count."
+
+[workspace.dependencies]
+# --- async runtime & web ---
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "net", "sync", "time", "signal", "io-util"] }
+axum = { version = "0.7" }
+tokio-stream = { version = "0.1", features = ["sync"] }
+
+# --- http client ---
+reqwest = { version = "0.12", default-features = false, features = ["json", "stream", "rustls-tls", "http2"] }
+
+# --- serialization ---
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+# --- async / streams ---
+async-trait = "0.1"
+futures = "0.3"
+futures-core = "0.3"
+bytes = "1"
+
+# --- observability ---
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter", "fmt"] }
+
+# --- utilities ---
+uuid = { version = "1", features = ["v4"] }
+sha2 = "0.10"
+rusqlite = { version = "0.31", features = ["bundled"] }
+
+# --- internal crates ---
+squeezeat-core = { path = "crates/core" }
+squeezeat-providers = { path = "crates/providers" }
+squeezeat-optimizer = { path = "crates/optimizer" }
+squeezeat-cache = { path = "crates/cache" }
+squeezeat-pricing = { path = "crates/pricing" }
+squeezeat-telemetry = { path = "crates/telemetry" }
+squeezeat-gateway = { path = "crates/gateway" }
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
