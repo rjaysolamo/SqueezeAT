@@ -1,0 +1,15 @@
+[package]
+name = "squeezeat-optimizer"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Token estimation, optimization pipeline and model-routing abstractions."
+
+[lib]
+name = "squeezeat_optimizer"
+path = "src/lib.rs"
+
+[dependencies]
+squeezeat-core = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }

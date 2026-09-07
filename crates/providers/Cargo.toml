@@ -1,0 +1,26 @@
+[package]
+name = "squeezeat-providers"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "OpenAI and Anthropic provider implementations for SqueezeAT."
+
+[lib]
+name = "squeezeat_providers"
+path = "src/lib.rs"
+
+[dependencies]
+squeezeat-core = { workspace = true }
+reqwest = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+async-trait = { workspace = true }
+futures = { workspace = true }
+bytes = { workspace = true }
+tracing = { workspace = true }
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["rt-multi-thread", "macros", "net", "time"] }
+axum = { workspace = true }
+futures = { workspace = true }
+serde_json = { workspace = true }
