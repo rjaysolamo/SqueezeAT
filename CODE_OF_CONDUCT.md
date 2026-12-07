@@ -53,10 +53,9 @@ in-person event.
 ## Enforcement
 
 Instances of abusive, harassing, or otherwise unacceptable behavior may be
-reported to the project maintainers through GitHub's private contact channels.
-For sensitive matters, use GitHub's private vulnerability reporting or contact
-the repository owner directly through GitHub. Reports will be reviewed and
-investigated promptly and fairly.
+reported privately to the project maintainers through their GitHub profiles.
+Please do not post sensitive personal information in public issues or pull
+requests. Reports will be reviewed and investigated promptly and fairly.
 
 All project maintainers are obligated to respect the privacy and security of
 the reporter of any incident.
