@@ -101,27 +101,6 @@ becomes unreliable.
   provider-specific optimizations are all first-class future levers — not just
   prompt compression.
 
-## 3. Architecture
-
-A Cargo workspace of small, focused crates:
-
-```text
-squeezeat/
-├── crates/
-│   ├── squeezeat/    # CLI binary: start, stats, health, version, config, bench
-│   ├── gateway/      # Axum server, routes, streaming, per-request pipeline
-│   ├── core/         # Provider trait + provider-neutral request/response types
-│   ├── providers/    # OpenAIProvider, AnthropicProvider, config & registry
-│   ├── optimizer/    # Token estimation, optimization mode, model-router trait
-│   ├── cache/        # Provider-aware Cache trait + in-memory implementation
-│   ├── pricing/      # Integer micro-USD Money + per-model PricingEngine
-│   └── telemetry/    # Local SQLite metadata store + stats summary
-├── migrations/
-├── tests/
-├── README.md
-├── LICENSE
-└── .gitignore
-```
 
 The per-request pipeline (implemented in
 [`gateway/src/routes.rs`](crates/gateway/src/routes.rs)):
@@ -206,7 +185,7 @@ body is what gets forwarded.
 Prerequisites: a recent Rust toolchain (Rust 2024 edition).
 
 ```bash
-git clone https://github.com/squeezeat/squeezeat
+git clone https://github.com/rjaysolamo/squeezeat
 cd squeezeat
 cargo build --release
 ```
