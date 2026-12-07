@@ -22,10 +22,10 @@ use std::path::Path;
 /// consulted (so a project-local `.env` takes precedence over the global one).
 pub fn load_default() {
     let mut candidates: Vec<std::path::PathBuf> = vec![std::path::PathBuf::from(".env")];
-    if let Ok(home) = std::env::var("HOME") {
-        if !home.is_empty() {
-            candidates.push(Path::new(&home).join(".squeezeat").join(".env"));
-        }
+    if let Ok(home) = std::env::var("HOME")
+        && !home.is_empty()
+    {
+        candidates.push(Path::new(&home).join(".squeezeat").join(".env"));
     }
     for path in candidates {
         if path.is_file() {
