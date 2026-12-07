@@ -1,0 +1,52 @@
+name: Refresh Cargo lockfile
+
+on:
+  push:
+    branches:
+      - security/remediate-cargo-advisories
+
+permissions:
+  contents: write
+
+concurrency:
+  group: cargo-lock-refresh
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    name: Resolve patched dependencies
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: security/remediate-cargo-advisories
+          fetch-depth: 0
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Update affected dependency paths
+        run: |
+          cargo update \
+            -p rusqlite \
+            -p libsqlite3-sys \
+            -p tokio \
+            -p pin-project-lite \
+            -p serde_json \
+            -p url \
+            -p webpki-roots \
+            -p rustls \
+            -p rustls-webpki \
+            -p quinn-proto \
+            -p quinn-udp
+      - name: Commit resolved lockfile
+        run: |
+          if git diff --quiet -- Cargo.lock; then
+            echo "Cargo.lock did not change."
+            exit 1
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add Cargo.lock
+          git commit -m "chore(deps): refresh vulnerable Cargo packages"
+          git push origin HEAD:security/remediate-cargo-advisories
+      - name: Audit resolved dependencies
+        uses: taiki-e/install-action@cargo-audit
+      - run: cargo audit --deny warnings
