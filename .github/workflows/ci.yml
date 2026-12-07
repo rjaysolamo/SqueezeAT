@@ -28,7 +28,7 @@ jobs:
         with:
           components: rustfmt
       - uses: Swatinem/rust-cache@v2
-      - run: cargo fmt-check
+      - run: bash scripts/check-format.sh
 
   check:
     name: Check workspace
