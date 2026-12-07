@@ -32,7 +32,7 @@ jobs:
       - name: Build release binary
         run: cargo build --release --locked -p squeezeat
       - name: Upload release binary
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: squeezeat-${{ matrix.asset }}
           path: target/release/${{ matrix.binary }}
