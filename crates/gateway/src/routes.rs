@@ -144,8 +144,9 @@ async fn buffered_path(
 
     // --- Cache lookup (only for safely-cacheable requests) -------------------
     let cache_key = CacheKey::for_request(&request);
-    if let Some(key) = &cache_key {
-        if let Some(hit) = state.cache.get(key) {
+    if let Some(key) = &cache_key
+        && let Some(hit) = state.cache.get(key)
+    {
             let latency_ms = start.elapsed().as_millis() as u64;
             // A cache hit avoids the estimated cost; record it as savings.
             let est_output = state.estimator.estimate_output_tokens(&request);
@@ -167,8 +168,7 @@ async fn buffered_path(
                 hit.status,
             );
             tracing::info!(request_id = %request_id, cache_key = key.as_str(), "cache hit");
-            return provider_json_response(hit.status, &hit.body, &request_id);
-        }
+        return provider_json_response(hit.status, &hit.body, &request_id);
     }
 
     // --- Forward to provider -------------------------------------------------
@@ -262,8 +262,7 @@ fn finalize_buffered(
     );
 
     // Only cache successful, safely-cacheable responses.
-    if success {
-        if let Some(key) = cache_key {
+    if success && let Some(key) = cache_key {
             state.cache.set(
                 key,
                 CachedResponse {
@@ -271,7 +270,6 @@ fn finalize_buffered(
                     body: resp.raw.clone(),
                 },
             );
-        }
     }
 }
 
