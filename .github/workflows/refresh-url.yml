@@ -1,0 +1,40 @@
+name: Refresh URL dependency
+
+on:
+  push:
+    branches:
+      - security/remediate-cargo-advisories
+
+permissions:
+  contents: write
+
+concurrency:
+  group: cargo-url-refresh
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: security/remediate-cargo-advisories
+          fetch-depth: 0
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Update patched URL release
+        run: cargo update -p url --precise 2.5.9
+      - name: Commit lockfile
+        run: |
+          if git diff --quiet -- Cargo.lock; then
+            echo "Cargo.lock did not change."
+            exit 1
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add Cargo.lock
+          git commit -m "chore(deps): update patched url crate"
+          git push origin HEAD:security/remediate-cargo-advisories
+      - name: Install cargo-audit
+        uses: taiki-e/install-action@cargo-audit
+      - name: Verify dependency audit
+        run: cargo audit --deny warnings
