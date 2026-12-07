@@ -10,7 +10,7 @@
 
 <!-- List exact commands and results. Do not claim checks that were not run. -->
 
-- [ ] `cargo fmt --all -- --check`
+- [ ] `cargo fmt-check`
 - [ ] `cargo check --workspace --locked`
 - [ ] `cargo clippy --workspace --all-targets --locked -- -D warnings`
 - [ ] `cargo test --workspace --locked`
