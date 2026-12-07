@@ -41,7 +41,7 @@ a broad refactor.
 Before proposing a change, run:
 
 ```bash
-cargo fmt-check
+bash scripts/check-format.sh
 cargo check --workspace --locked
 cargo clippy --workspace --all-targets --locked -- -D warnings
 cargo test --workspace --locked
