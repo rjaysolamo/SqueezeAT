@@ -95,23 +95,29 @@ impl InMemoryCache {
 
 impl Cache for InMemoryCache {
     fn get(&self, key: &CacheKey) -> Option<CachedResponse> {
-        self.map.lock().unwrap().get(key.as_str()).cloned()
+        self.map.lock().ok()?.get(key.as_str()).cloned()
     }
 
     fn set(&self, key: CacheKey, response: CachedResponse) {
-        self.map.lock().unwrap().insert(key.0, response);
+        if let Ok(mut map) = self.map.lock() {
+            map.insert(key.0, response);
+        }
     }
 
     fn invalidate(&self, key: &CacheKey) {
-        self.map.lock().unwrap().remove(key.as_str());
+        if let Ok(mut map) = self.map.lock() {
+            map.remove(key.as_str());
+        }
     }
 
     fn clear(&self) {
-        self.map.lock().unwrap().clear();
+        if let Ok(mut map) = self.map.lock() {
+            map.clear();
+        }
     }
 
     fn len(&self) -> usize {
-        self.map.lock().unwrap().len()
+        self.map.lock().map_or(0, |map| map.len())
     }
 }
 
@@ -120,6 +126,7 @@ mod tests {
     use super::*;
     use serde_json::json;
     use squeezeat_core::ProviderKind;
+    use std::sync::Arc;
 
     fn deterministic_request(provider: ProviderKind) -> LlmRequest {
         let raw = json!({
@@ -240,6 +247,34 @@ mod tests {
             },
         );
         cache.clear();
+        assert!(cache.is_empty());
+    }
+
+    #[test]
+    fn poisoned_lock_disables_cache_without_panicking() {
+        let cache = Arc::new(InMemoryCache::new());
+        let poisoned = Arc::clone(&cache);
+        let _ = std::thread::spawn(move || {
+            let _guard = poisoned
+                .map
+                .lock()
+                .unwrap_or_else(std::sync::PoisonError::into_inner);
+            panic!("poison cache lock for test");
+        })
+        .join();
+
+        let key = CacheKey::for_request(&deterministic_request(ProviderKind::OpenAI)).unwrap();
+        assert!(cache.get(&key).is_none());
+        cache.set(
+            key.clone(),
+            CachedResponse {
+                status: 200,
+                body: json!({"ok": true}),
+            },
+        );
+        cache.invalidate(&key);
+        cache.clear();
+        assert_eq!(cache.len(), 0);
         assert!(cache.is_empty());
     }
 }
