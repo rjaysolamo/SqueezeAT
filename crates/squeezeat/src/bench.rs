@@ -109,12 +109,14 @@ pub async fn run(args: &[String]) -> ExitCode {
 
     // --- 2. Start an in-process SqueezeAT gateway pointed at the mock --------
     let telemetry = Arc::new(Telemetry::in_memory().expect("in-memory telemetry"));
-    let mut providers_cfg = ProviderConfig::default();
     // Mock credentials — never real, never leave the machine.
-    providers_cfg.openai_api_key = Some("sk-bench-mock".into());
-    providers_cfg.anthropic_api_key = Some("sk-ant-bench-mock".into());
-    providers_cfg.openai_base_url = mock_url.clone();
-    providers_cfg.anthropic_base_url = mock_url.clone();
+    let providers_cfg = ProviderConfig {
+        openai_api_key: Some("sk-bench-mock".into()),
+        anthropic_api_key: Some("sk-ant-bench-mock".into()),
+        openai_base_url: mock_url.clone(),
+        anthropic_base_url: mock_url.clone(),
+        ..ProviderConfig::default()
+    };
 
     let pricing = PricingEngine::with_defaults();
     let state = SharedState::with_parts(
