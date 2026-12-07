@@ -232,7 +232,13 @@ mod tests {
         cache.invalidate(&key);
         assert!(cache.get(&key).is_none());
 
-        cache.set(key, CachedResponse { status: 200, body: json!({}) });
+        cache.set(
+            key,
+            CachedResponse {
+                status: 200,
+                body: json!({}),
+            },
+        );
         cache.clear();
         assert!(cache.is_empty());
     }
