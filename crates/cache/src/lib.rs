@@ -37,7 +37,7 @@ impl CacheKey {
         }
         // Only cache deterministic requests (temperature explicitly 0).
         match req.temperature {
-            Some(t) if t == 0.0 => {}
+            Some(0.0) => {}
             _ => return None,
         }
 
