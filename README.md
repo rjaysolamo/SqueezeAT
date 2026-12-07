@@ -514,13 +514,13 @@ cargo run -- stats
 cargo run -- bench
 
 # Required quality checks
-cargo fmt --all -- --check
+cargo fmt-check
 cargo check --workspace --locked
 cargo clippy --workspace --all-targets --locked -- -D warnings
 cargo test --workspace --locked
 ```
 
-The repository includes Cargo aliases for these checks: `cargo fmt-check`,
+The repository includes Cargo aliases for these checks: `cargo fmt-check` (changed Rust files only),
 `cargo check-workspace`, `cargo clippy-workspace`, and `cargo test-workspace`.
 The stable Rust toolchain file installs `rustfmt` and `clippy` automatically.
 
