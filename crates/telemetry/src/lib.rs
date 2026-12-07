@@ -106,7 +106,7 @@ impl Telemetry {
 
     /// Insert a request record.
     pub fn record(&self, r: &RequestRecord) -> rusqlite::Result<()> {
-        let conn = self.conn.lock().unwrap();
+        let conn = self.conn.lock().map_err(|_| rusqlite::Error::InvalidQuery)?;
         conn.execute(
             "INSERT INTO requests (
                 request_id, timestamp, provider, model,
@@ -133,7 +133,7 @@ impl Telemetry {
 
     /// Compute an aggregated stats summary.
     pub fn summary(&self) -> rusqlite::Result<StatsSummary> {
-        let conn = self.conn.lock().unwrap();
+        let conn = self.conn.lock().map_err(|_| rusqlite::Error::InvalidQuery)?;
 
         // Billed cost per provider = actual where > 0 else estimated, but only
         // for requests that were actually forwarded (not cache hits).
@@ -150,7 +150,7 @@ impl Telemetry {
         let rows = stmt.query_map([], |row| {
             let provider: String = row.get(0)?;
             let requests: i64 = row.get(1)?;
-            let billed: i64 = row.get(2).unwrap_or(0);
+            let billed: i64 = row.get(2)?;
             Ok((provider, requests, billed))
         })?;
 
@@ -232,6 +232,29 @@ mod tests {
             latency_ms: 5,
             status: 200,
         }
+    }
+
+    #[test]
+    fn poisoned_lock_returns_database_error_without_panicking() {
+        use std::sync::Arc;
+
+        let telemetry = Arc::new(Telemetry::in_memory().unwrap());
+        let poisoned = Arc::clone(&telemetry);
+        let _ = std::thread::spawn(move || {
+            let _guard = poisoned.conn.lock().unwrap();
+            panic!("poison telemetry lock for regression test");
+        })
+        .join();
+
+        let record = rec(ProviderKind::OpenAI, false, 1_000, 900);
+        assert!(matches!(
+            telemetry.record(&record),
+            Err(rusqlite::Error::InvalidQuery)
+        ));
+        assert!(matches!(
+            telemetry.summary(),
+            Err(rusqlite::Error::InvalidQuery)
+        ));
     }
 
     #[test]
