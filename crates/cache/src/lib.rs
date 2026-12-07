@@ -13,7 +13,7 @@
 //! live external state (file contents, terminal output, tool results), so those
 //! requests are never served from cache.
 
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
 use squeezeat_core::LlmRequest;
 use std::collections::HashMap;
@@ -178,7 +178,10 @@ mod tests {
             }
             let parsed = LlmRequest::from_openai_json(request).unwrap();
             let key = CacheKey::for_request(&parsed).unwrap();
-            assert_ne!(baseline_key, key, "parameter changed cache key: {parameter}");
+            assert_ne!(
+                baseline_key, key,
+                "parameter changed cache key: {parameter}"
+            );
         }
     }
 
@@ -216,7 +219,13 @@ mod tests {
         let key = CacheKey::for_request(&deterministic_request(ProviderKind::OpenAI)).unwrap();
         assert!(cache.get(&key).is_none());
 
-        cache.set(key.clone(), CachedResponse { status: 200, body: json!({"ok": true}) });
+        cache.set(
+            key.clone(),
+            CachedResponse {
+                status: 200,
+                body: json!({"ok": true}),
+            },
+        );
         assert!(cache.get(&key).is_some());
         assert_eq!(cache.len(), 1);
 
