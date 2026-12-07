@@ -283,7 +283,7 @@ mod tests {
     fn finish_does_not_reprocess_a_line_terminated_by_newline() {
         let mut acc = SseAccumulator::new(ProviderKind::OpenAI);
         acc.feed(
-            b#"data: {"choices":[{"delta":{"content":"done"}}],"usage":{"completion_tokens":2}}\n"#,
+            b"data: {\"choices\":[{\"delta\":{\"content\":\"done\"}}],\"usage\":{\"completion_tokens\":2}}\n",
         );
 
         acc.finish();
