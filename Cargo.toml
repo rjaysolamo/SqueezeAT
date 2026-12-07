@@ -22,7 +22,7 @@ description = "SqueezeAT — a local-first AI API cost-optimization gateway. Mak
 [workspace.dependencies]
 # --- async runtime & web ---
 tokio = { version = "1", features = ["rt-multi-thread", "macros", "net", "sync", "time", "signal", "io-util"] }
-axum = { version = "0.7" }
+axum = { version = "0.8" }
 tokio-stream = { version = "0.1", features = ["sync"] }
 
 # --- http client ---
@@ -46,6 +46,7 @@ tracing-subscriber = { version = "0.3", features = ["env-filter", "fmt"] }
 uuid = { version = "1", features = ["v4"] }
 sha2 = "0.10"
 rusqlite = { version = "0.41", features = ["bundled"] }
+rusqlite = { version = "0.43", features = ["bundled"] }
 
 # --- internal crates ---
 squeezeat-core = { path = "crates/core" }
