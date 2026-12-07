@@ -39,18 +39,18 @@ A ready-to-use Dev Container is available in `.devcontainer/`.
 Run these commands before opening a pull request:
 
 ```bash
-cargo fmt-check
+bash scripts/check-format.sh
 cargo check --workspace --locked
 cargo clippy --workspace --all-targets --locked -- -D warnings
 cargo test --workspace --locked
 ```
 
-`cargo fmt-check` checks only changed Rust files against `origin/main`, so legacy formatting elsewhere does not force unrelated changes. Run `cargo fmt --all` to format the complete workspace when intentionally doing a formatting pass.
+`bash scripts/check-format.sh` checks only changed Rust files against `origin/main`, so legacy formatting elsewhere does not force unrelated changes. Run `cargo fmt --all` to format the complete workspace when intentionally doing a formatting pass.
 
 Equivalent Cargo aliases are available:
 
 ```bash
-cargo fmt-check
+bash scripts/check-format.sh
 cargo check-workspace
 cargo clippy-workspace
 cargo test-workspace
