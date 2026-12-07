@@ -53,7 +53,7 @@ impl SseAccumulator {
     /// Process a final SSE line when the upstream closes without a trailing newline.
     fn finish(&mut self) {
         if !self.buffer.is_empty() {
-            let line = String::from_utf8_lossy(&self.buffer);
+            let line = String::from_utf8_lossy(&self.buffer).into_owned();
             self.process_line(line.trim());
             self.buffer.clear();
         }
