@@ -65,30 +65,30 @@ impl GatewayConfig {
     /// `SQUEEZEAT_DATABASE`, `SQUEEZEAT_LOG`, plus the provider keys/URLs.
     pub fn from_env() -> Self {
         let mut cfg = GatewayConfig::default();
-        if let Ok(host) = std::env::var("SQUEEZEAT_HOST") {
-            if !host.trim().is_empty() {
-                cfg.host = host;
-            }
+        if let Ok(host) = std::env::var("SQUEEZEAT_HOST")
+            && !host.trim().is_empty()
+        {
+            cfg.host = host;
         }
-        if let Ok(port) = std::env::var("SQUEEZEAT_PORT") {
-            if let Ok(p) = port.trim().parse::<u16>() {
-                cfg.port = p;
-            }
+        if let Ok(port) = std::env::var("SQUEEZEAT_PORT")
+            && let Ok(p) = port.trim().parse::<u16>()
+        {
+            cfg.port = p;
         }
-        if let Ok(mode) = std::env::var("SQUEEZEAT_OPTIMIZATION_MODE") {
-            if let Some(m) = OptimizationMode::parse(&mode) {
-                cfg.optimization_mode = m;
-            }
+        if let Ok(mode) = std::env::var("SQUEEZEAT_OPTIMIZATION_MODE")
+            && let Some(m) = OptimizationMode::parse(&mode)
+        {
+            cfg.optimization_mode = m;
         }
-        if let Ok(db) = std::env::var("SQUEEZEAT_DATABASE") {
-            if !db.trim().is_empty() {
-                cfg.database_path = db;
-            }
+        if let Ok(db) = std::env::var("SQUEEZEAT_DATABASE")
+            && !db.trim().is_empty()
+        {
+            cfg.database_path = db;
         }
-        if let Ok(log) = std::env::var("SQUEEZEAT_LOG") {
-            if !log.trim().is_empty() {
-                cfg.log_directive = log;
-            }
+        if let Ok(log) = std::env::var("SQUEEZEAT_LOG")
+            && !log.trim().is_empty()
+        {
+            cfg.log_directive = log;
         }
         cfg.providers = ProviderConfig::from_env();
         cfg
@@ -116,10 +116,10 @@ impl GatewayConfig {
 /// The default telemetry DB path (`$HOME/.squeezeat/squeezeat.db`, or the CWD
 /// as a fallback).
 pub fn default_database_path() -> String {
-    if let Ok(home) = std::env::var("HOME") {
-        if !home.is_empty() {
-            return format!("{home}/.squeezeat/squeezeat.db");
-        }
+    if let Ok(home) = std::env::var("HOME")
+        && !home.is_empty()
+    {
+        return format!("{home}/.squeezeat/squeezeat.db");
     }
     "squeezeat.db".to_string()
 }
@@ -160,10 +160,10 @@ impl SharedState {
     /// Construct application state from configuration, opening the telemetry DB.
     pub fn new(config: &GatewayConfig) -> Result<Self, String> {
         // Ensure the DB directory exists (best-effort).
-        if let Some(parent) = std::path::Path::new(&config.database_path).parent() {
-            if !parent.as_os_str().is_empty() {
-                let _ = std::fs::create_dir_all(parent);
-            }
+        if let Some(parent) = std::path::Path::new(&config.database_path).parent()
+            && !parent.as_os_str().is_empty()
+        {
+            let _ = std::fs::create_dir_all(parent);
         }
         let telemetry = Telemetry::open(&config.database_path)
             .map_err(|_| "failed to open telemetry database".to_string())?;
