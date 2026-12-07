@@ -520,12 +520,13 @@ cargo clippy --workspace --all-targets --locked -- -D warnings
 cargo test --workspace --locked
 ```
 
-The repository includes Cargo aliases for these checks: `bash scripts/check-format.sh` (changed Rust files only),
-`cargo check-workspace`, `cargo clippy-workspace`, and `cargo test-workspace`.
-The stable Rust toolchain file installs `rustfmt` and `clippy` automatically.
+The changed-file formatting check is provided by `bash scripts/check-format.sh`.
+Cargo aliases are available for workspace checks: `cargo check-workspace`,
+`cargo clippy-workspace`, and `cargo test-workspace`. The stable Rust toolchain
+file installs `rustfmt` and `clippy` automatically.
 
 For dependency auditing, install `cargo-audit` with
-`cargo install cargo-audit --locked`, then run `cargo audit --deny warnings`.
+`cargo install cargo-audit --locked`, then run `cargo security-audit`.
 
 A VS Code Dev Container is provided in `.devcontainer/` with Rust tooling and
 recommended extensions. Open the repository in a Dev Container to use it.
