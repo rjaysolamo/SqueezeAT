@@ -25,7 +25,9 @@ jobs:
         uses: dtolnay/rust-toolchain@stable
 
       - name: Regenerate Cargo.lock
-        run: cargo generate-lockfile
+        run: |
+          rm -f Cargo.lock
+          cargo generate-lockfile
 
       - name: Validate dependency graph
         run: cargo metadata --locked --format-version 1 --no-deps > /dev/null
