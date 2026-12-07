@@ -240,11 +240,14 @@ mod tests {
 
         let telemetry = Arc::new(Telemetry::in_memory().unwrap());
         let poisoned = Arc::clone(&telemetry);
-        let _ = std::thread::spawn(move || {
-            let _guard = poisoned.conn.lock().unwrap();
-            panic!("poison telemetry lock for regression test");
-        })
-        .join();
+        assert!(
+            std::thread::spawn(move || {
+                let _guard = poisoned.conn.lock().unwrap();
+                panic!("poison telemetry lock for regression test");
+            })
+            .join()
+            .is_err()
+        );
 
         let record = rec(ProviderKind::OpenAI, false, 1_000, 900);
         assert!(matches!(
