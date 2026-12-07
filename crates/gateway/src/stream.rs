@@ -50,6 +50,15 @@ impl SseAccumulator {
         }
     }
 
+    /// Process a final SSE line when the upstream closes without a trailing newline.
+    fn finish(&mut self) {
+        if !self.buffer.is_empty() {
+            let line = String::from_utf8_lossy(&self.buffer).into_owned();
+            self.process_line(line.trim());
+            self.buffer.clear();
+        }
+    }
+
     fn process_line(&mut self, line: &str) {
         if line.is_empty() || line.starts_with(':') {
             return; // blank line or SSE comment
@@ -166,6 +175,7 @@ impl MeteredStream {
         }
         self.recorded = true;
 
+        self.acc.finish();
         let est_output = self.state.estimator.estimate_text_tokens(&self.acc.text);
         let input_tokens = self.acc.actual_input.unwrap_or(self.est_input);
         let output_tokens = self.acc.actual_output.unwrap_or(est_output);
@@ -245,5 +255,40 @@ impl Drop for MeteredStream {
     fn drop(&mut self) {
         // Records if the client disconnected before the stream completed.
         self.finalize();
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn finish_processes_final_openai_event_without_newline() {
+        let mut acc = SseAccumulator::new(ProviderKind::OpenAI);
+        acc.feed(
+            br#"data: {"choices":[{"delta":{"content":"tail"}}],"usage":{"prompt_tokens":7,"completion_tokens":3}}"#,
+        );
+
+        assert!(acc.text.is_empty());
+        assert_eq!(acc.actual_output, None);
+
+        acc.finish();
+
+        assert_eq!(acc.text, "tail");
+        assert_eq!(acc.actual_input, Some(7));
+        assert_eq!(acc.actual_output, Some(3));
+    }
+
+    #[test]
+    fn finish_does_not_reprocess_a_line_terminated_by_newline() {
+        let mut acc = SseAccumulator::new(ProviderKind::OpenAI);
+        acc.feed(
+            b"data: {\"choices\":[{\"delta\":{\"content\":\"done\"}}],\"usage\":{\"completion_tokens\":2}}\n",
+        );
+
+        acc.finish();
+
+        assert_eq!(acc.text, "done");
+        assert_eq!(acc.actual_output, Some(2));
     }
 }
