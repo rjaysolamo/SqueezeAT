@@ -63,9 +63,11 @@ impl ProviderConfig {
         fn non_empty(var: &str) -> Option<String> {
             std::env::var(var).ok().filter(|s| !s.trim().is_empty())
         }
-        let mut cfg = ProviderConfig::default();
-        cfg.openai_api_key = non_empty("OPENAI_API_KEY");
-        cfg.anthropic_api_key = non_empty("ANTHROPIC_API_KEY");
+        let mut cfg = ProviderConfig {
+            openai_api_key: non_empty("OPENAI_API_KEY"),
+            anthropic_api_key: non_empty("ANTHROPIC_API_KEY"),
+            ..ProviderConfig::default()
+        };
         if let Some(url) = non_empty("OPENAI_BASE_URL") {
             cfg.openai_base_url = url;
         }

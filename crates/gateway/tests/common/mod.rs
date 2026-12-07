@@ -255,11 +255,13 @@ pub struct Harness {
 pub fn harness(mock: &MockUpstream, openai_key: Option<&str>, anthropic_key: Option<&str>) -> Harness {
     let telemetry = Arc::new(Telemetry::in_memory().unwrap());
     let cache = Arc::new(InMemoryCache::new());
-    let mut cfg = ProviderConfig::default();
-    cfg.openai_api_key = openai_key.map(str::to_string);
-    cfg.anthropic_api_key = anthropic_key.map(str::to_string);
-    cfg.openai_base_url = mock.base_url();
-    cfg.anthropic_base_url = mock.base_url();
+    let cfg = ProviderConfig {
+        openai_api_key: openai_key.map(str::to_string),
+        anthropic_api_key: anthropic_key.map(str::to_string),
+        openai_base_url: mock.base_url(),
+        anthropic_base_url: mock.base_url(),
+        ..ProviderConfig::default()
+    };
 
     let state = SharedState::with_parts(
         &cfg,

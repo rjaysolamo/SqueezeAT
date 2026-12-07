@@ -4,19 +4,16 @@
 //! persistent backend (sqlite, redis, …) can be added later without touching
 //! callers.
 //!
-//! # Safety of caching for coding agents
-//! Cache keys are *deterministic* and *provider-isolated*: they hash the
-//! provider, model, system prompt, full message history, tool definitions and
-//! the generation parameters that change meaning (temperature, max_tokens).
-//! Two different providers therefore never collide even for byte-identical
-//! bodies.
+//! Cache keys hash the complete provider-native request body. This prevents
+//! response-affecting parameters unknown to the neutral analysis model from
+//! being accidentally omitted. Provider identity is included for isolation.
 //!
 //! Crucially, [`CacheKey::for_request`] refuses to build a key for requests that
 //! carry tool traffic or non-deterministic sampling — coding agents depend on
 //! live external state (file contents, terminal output, tool results), so those
 //! requests are never served from cache.
 
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
 use squeezeat_core::LlmRequest;
 use std::collections::HashMap;
@@ -40,35 +37,23 @@ impl CacheKey {
         }
         // Only cache deterministic requests (temperature explicitly 0).
         match req.temperature {
-            Some(t) if t == 0.0 => {}
+            Some(0.0) => {}
             _ => return None,
         }
 
-        let messages: Vec<Value> = req
-            .messages
-            .iter()
-            .map(|m| json!({ "role": m.role, "content": m.content }))
-            .collect();
-
-        // A canonical, order-stable document over everything that changes meaning.
+        // Hash the original provider-native body, not only the subset of fields
+        // represented by LlmRequest. New provider parameters must not silently
+        // share cache entries with requests that have different semantics.
+        // serde_json::Map uses deterministic key ordering by default.
         let canonical = json!({
             "provider": req.provider.as_str(),
-            "model": req.model,
-            "system": req.system,
-            "messages": messages,
-            "max_tokens": req.max_tokens,
-            "temperature": req.temperature,
+            "request": &req.raw,
         });
 
         let mut hasher = Sha256::new();
         hasher.update(canonical.to_string().as_bytes());
         let digest = hasher.finalize();
-        // Provider prefix guarantees cross-provider isolation even on collision.
-        Some(CacheKey(format!(
-            "{}:{:x}",
-            req.provider.as_str(),
-            digest
-        )))
+        Some(CacheKey(format!("{}:{:x}", req.provider.as_str(), digest)))
     }
 
     /// The raw key string (safe to log: it is a hash, contains no prompt text).
@@ -86,17 +71,11 @@ pub struct CachedResponse {
 
 /// Provider-aware cache abstraction.
 pub trait Cache: Send + Sync {
-    /// Look up a cached response.
     fn get(&self, key: &CacheKey) -> Option<CachedResponse>;
-    /// Store a response.
     fn set(&self, key: CacheKey, response: CachedResponse);
-    /// Remove a single entry.
     fn invalidate(&self, key: &CacheKey);
-    /// Remove every entry.
     fn clear(&self);
-    /// Number of live entries (used by tests / stats).
     fn len(&self) -> usize;
-    /// Convenience: whether the cache is empty.
     fn is_empty(&self) -> bool {
         self.len() == 0
     }
@@ -172,8 +151,42 @@ mod tests {
     }
 
     #[test]
+    fn response_affecting_parameters_produce_distinct_keys() {
+        let base = json!({
+            "model": "m",
+            "temperature": 0.0,
+            "messages": [{ "role": "user", "content": "hello" }]
+        });
+        let baseline = LlmRequest::from_openai_json(base.clone()).unwrap();
+        let baseline_key = CacheKey::for_request(&baseline).unwrap();
+
+        let variants = [
+            json!({ "top_p": 0.5 }),
+            json!({ "stop": ["END"] }),
+            json!({ "presence_penalty": 0.5 }),
+            json!({ "frequency_penalty": 0.5 }),
+            json!({ "seed": 42 }),
+            json!({ "response_format": { "type": "json_object" } }),
+            json!({ "logit_bias": { "123": 1 } }),
+        ];
+
+        for parameter in variants {
+            let mut request = base.clone();
+            let request_object = request.as_object_mut().unwrap();
+            for (key, value) in parameter.as_object().unwrap() {
+                request_object.insert(key.clone(), value.clone());
+            }
+            let parsed = LlmRequest::from_openai_json(request).unwrap();
+            let key = CacheKey::for_request(&parsed).unwrap();
+            assert_ne!(
+                baseline_key, key,
+                "parameter changed cache key: {parameter}"
+            );
+        }
+    }
+
+    #[test]
     fn tool_and_streaming_requests_are_not_cached() {
-        // streaming
         let streaming = LlmRequest::from_openai_json(json!({
             "model": "m", "temperature": 0.0, "stream": true,
             "messages": [{ "role": "user", "content": "x" }]
@@ -181,7 +194,6 @@ mod tests {
         .unwrap();
         assert!(CacheKey::for_request(&streaming).is_none());
 
-        // tool definitions present
         let with_tools = LlmRequest::from_openai_json(json!({
             "model": "m", "temperature": 0.0,
             "messages": [{ "role": "user", "content": "x" }],
@@ -205,7 +217,7 @@ mod tests {
     fn hit_miss_invalidate_clear() {
         let cache = InMemoryCache::new();
         let key = CacheKey::for_request(&deterministic_request(ProviderKind::OpenAI)).unwrap();
-        assert!(cache.get(&key).is_none()); // miss
+        assert!(cache.get(&key).is_none());
 
         cache.set(
             key.clone(),
@@ -214,7 +226,7 @@ mod tests {
                 body: json!({"ok": true}),
             },
         );
-        assert!(cache.get(&key).is_some()); // hit
+        assert!(cache.get(&key).is_some());
         assert_eq!(cache.len(), 1);
 
         cache.invalidate(&key);

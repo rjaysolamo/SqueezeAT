@@ -1,0 +1,6 @@
+[alias]
+check-workspace = "check --workspace --locked"
+clippy-workspace = "clippy --workspace --all-targets --locked -- -D warnings"
+test-workspace = "test --workspace --locked"
+security-audit = "audit --deny warnings"
+duplicates = "tree --duplicates"

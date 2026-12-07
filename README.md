@@ -53,7 +53,8 @@ AI Coding Agent
 15. [Testing](#15-testing)
 16. [Roadmap](#16-roadmap)
 17. [Contributing](#17-contributing)
-18. [License](#18-license)
+18. [Project policies](#18-project-policies)
+19. [License](#19-license)
 
 ---
 
@@ -507,13 +508,28 @@ no "25%" figure is assumed. With caching disabled, it will honestly report
 ## 14. Development
 
 ```bash
-cargo build          # build the whole workspace
-cargo run -- start   # run the CLI from source
+cargo build --workspace --locked
+cargo run -- start
 cargo run -- stats
 cargo run -- bench
-cargo fmt
-cargo clippy --all-targets
+
+# Required quality checks
+bash scripts/check-format.sh
+cargo check --workspace --locked
+cargo clippy --workspace --all-targets --locked -- -D warnings
+cargo test --workspace --locked
 ```
+
+The changed-file formatting check is provided by `bash scripts/check-format.sh`.
+Cargo aliases are available for workspace checks: `cargo check-workspace`,
+`cargo clippy-workspace`, and `cargo test-workspace`. The stable Rust toolchain
+file installs `rustfmt` and `clippy` automatically.
+
+For dependency auditing, install `cargo-audit` with
+`cargo install cargo-audit --locked`, then run `cargo security-audit`.
+
+A VS Code Dev Container is provided in `.devcontainer/` with Rust tooling and
+recommended extensions. Open the repository in a Dev Container to use it.
 
 Workspace crate map (dependency direction flows toward `core`):
 
@@ -528,8 +544,8 @@ squeezeat (bin) ──> gateway ──> providers ──> core
 ## 15. Testing
 
 ```bash
-cargo test            # entire workspace
-cargo test -p squeezeat-gateway   # integration tests only
+cargo test --workspace --locked
+cargo test -p squeezeat-gateway --locked
 ```
 
 Coverage today (all passing):
@@ -572,14 +588,15 @@ coding task** without hurting reliability.
 
 ## 17. Contributing
 
-Contributions are welcome! Please:
+Contributions are welcome. Read the [Contributor Guidelines](CONTRIBUTING.md)
+before opening a pull request. Pull requests run automated formatting, workspace
+checks, Clippy, tests, dependency review, and security workflows.
 
-1. Keep the project compiling and tests green (`cargo build`, `cargo test`).
-2. Preserve the security invariants — no secret ever logged, stored, or returned.
-3. Add tests for new behavior; mock upstreams rather than requiring real keys.
-4. Favor small, provider-neutral abstractions over provider-specific coupling.
-5. Never claim savings that aren't experimentally measured.
+## 18. Project policies
 
-## 18. License
+- [Code of Conduct](CODE_OF_CONDUCT.md)
+- [Security Policy](SECURITY.md) — includes private vulnerability reporting.
+
+## 19. License
 
 Licensed under the [MIT License](LICENSE).
