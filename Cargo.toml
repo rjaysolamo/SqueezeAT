@@ -22,7 +22,7 @@ description = "SqueezeAT — a local-first AI API cost-optimization gateway. Mak
 [workspace.dependencies]
 # --- async runtime & web ---
 tokio = { version = "1", features = ["rt-multi-thread", "macros", "net", "sync", "time", "signal", "io-util"] }
-axum = { version = "0.7" }
+axum = { version = "0.8" }
 tokio-stream = { version = "0.1", features = ["sync"] }
 
 # --- http client ---
