@@ -47,10 +47,9 @@ cargo test --workspace --locked
 
 `bash scripts/check-format.sh` checks only changed Rust files against `origin/main`, so legacy formatting elsewhere does not force unrelated changes. Run `cargo fmt --all` to format the complete workspace when intentionally doing a formatting pass.
 
-Equivalent Cargo aliases are available:
+Cargo aliases are available for the workspace checks:
 
 ```bash
-bash scripts/check-format.sh
 cargo check-workspace
 cargo clippy-workspace
 cargo test-workspace
@@ -60,7 +59,7 @@ For dependency vulnerability checks, install `cargo-audit` and run:
 
 ```bash
 cargo install cargo-audit --locked
-cargo audit --deny warnings
+cargo security-audit
 ```
 
 Do not claim a check passed unless you ran it and observed a successful exit.
