@@ -10,7 +10,7 @@ while IFS= read -r file; do
   found=1
   if [[ -f "$file" ]]; then
     echo "Checking $file"
-    rustfmt --check --edition 2024 "$file"
+    rustfmt --check --edition 2024 < "$file"
   fi
 done < <(git diff --name-only --diff-filter=ACMRT "${base_ref}...HEAD" -- '*.rs')
 
