@@ -79,7 +79,8 @@ impl ModelPrice {
     pub fn cost(&self, input_tokens: u64, output_tokens: u64) -> Money {
         let input = (input_tokens as i128 * self.input_micros_per_mtok as i128) / 1_000_000;
         let output = (output_tokens as i128 * self.output_micros_per_mtok as i128) / 1_000_000;
-        Money::from_micros((input + output) as i64)
+        let total = input + output;
+        Money::from_micros(total.clamp(i64::MIN as i128, i64::MAX as i128) as i64)
     }
 }
 
@@ -215,6 +216,21 @@ mod tests {
         };
         assert_eq!(price.cost(1000, 0).as_micros(), 150);
         assert_eq!(price.cost(0, 1000).as_micros(), 600);
+    }
+
+    #[test]
+    fn cost_saturates_when_result_exceeds_money_range() {
+        let positive = ModelPrice {
+            input_micros_per_mtok: i64::MAX,
+            output_micros_per_mtok: i64::MAX,
+        };
+        assert_eq!(positive.cost(u64::MAX, u64::MAX).as_micros(), i64::MAX);
+
+        let negative = ModelPrice {
+            input_micros_per_mtok: i64::MIN,
+            output_micros_per_mtok: i64::MIN,
+        };
+        assert_eq!(negative.cost(u64::MAX, u64::MAX).as_micros(), i64::MIN);
     }
 
     #[test]
