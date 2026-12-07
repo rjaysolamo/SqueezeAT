@@ -4,7 +4,6 @@ on:
   push:
     tags:
       - "v*"
-  workflow_dispatch:
 
 permissions:
   contents: write
@@ -20,7 +19,7 @@ jobs:
             asset: linux-x86_64
             binary: squeezeat
           - os: macos-latest
-            asset: macos-aarch64
+            asset: macos
             binary: squeezeat
           - os: windows-latest
             asset: windows-x86_64
