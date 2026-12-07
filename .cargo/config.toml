@@ -1,5 +1,4 @@
 [alias]
-fmt-check = "!bash scripts/check-format.sh"
 check-workspace = "check --workspace --locked"
 clippy-workspace = "clippy --workspace --all-targets --locked -- -D warnings"
 test-workspace = "test --workspace --locked"
